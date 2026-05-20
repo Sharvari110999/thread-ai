@@ -3,6 +3,23 @@ from backend.memory import save_meeting
 from backend.embeddings import generate_embedding
 from backend.vector_store import store_meeting_embedding
 
+def create_meeting_summary(analysis):
+
+    summary = f"""
+Decisions:
+{", ".join(analysis.decisions)}
+
+Blockers:
+{", ".join(analysis.blockers)}
+
+Unresolved Questions:
+{", ".join(analysis.unresolved_questions)}
+
+Dependencies:
+{", ".join(analysis.dependencies)}
+"""
+
+    return summary.strip()
 
 def ingest_meeting(transcript: str):
 
@@ -12,18 +29,18 @@ def ingest_meeting(transcript: str):
 
     meeting_id = filepath.stem
 
-    for blocker in analysis.blockers:
+    summary = create_meeting_summary(analysis)
 
-        embedding = generate_embedding(blocker)
+    embedding = generate_embedding(summary)
 
-        store_meeting_embedding(
-            meeting_id=f"{meeting_id}_{blocker}",
-            text=blocker,
-            embedding=embedding,
-            metadata={
-                "type": "blocker",
-                "meeting_id": meeting_id
-            }
-        )
+    store_meeting_embedding(
+        meeting_id=meeting_id,
+        text=summary,
+        embedding=embedding,
+        metadata={
+            "meeting_id": meeting_id,
+            "type": "meeting_summary"
+        }
+    )
 
     return analysis
