@@ -23,9 +23,21 @@ def store_meeting_embedding(
         metadatas=[metadata]
     )
     
+# def search_similar_meetings(
+#     query,
+#     n_results=3
+# ):
+
+#     results = collection.query(
+#         query_texts=[query],
+#         n_results=n_results
+#     )
+
+#     return results
+
 def search_similar_meetings(
     query,
-    n_results=3
+    n_results=5
 ):
 
     results = collection.query(
@@ -33,4 +45,22 @@ def search_similar_meetings(
         n_results=n_results
     )
 
-    return results
+    formatted_results = []
+
+    documents = results["documents"][0]
+    metadatas = results["metadatas"][0]
+    distances = results["distances"][0]
+
+    for doc, metadata, distance in zip(
+        documents,
+        metadatas,
+        distances
+    ):
+
+        formatted_results.append({
+            "document": doc,
+            "metadata": metadata,
+            "similarity_score": 1 - distance
+        })
+
+    return formatted_results
