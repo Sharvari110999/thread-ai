@@ -192,12 +192,3 @@ Who owns the ChromaDB migration?
 
 ---
 
-## Motivation
-
-Most AI meeting assistants stop at summarization.
-
-Thread AI explores how meeting transcripts can become long-term organizational memory by combining structured extraction, semantic retrieval, and local large language models.
-
-The project was built as an exploration of practical LLM systems using entirely open-source components.
-
----
