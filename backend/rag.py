@@ -2,30 +2,69 @@ from backend.vector_store import search_similar_meetings
 from backend.llm import query_llm
 
 
-def answer_meeting_query(query: str):
+SIMILARITY_THRESHOLD = -0.2
+
+
+def answer_meeting_query(query: str, chat_history):
 
     retrieved_memories = search_similar_meetings(query)
 
-    context = ""
+    filtered_memories = []
 
     for memory in retrieved_memories:
 
-        context += memory["document"]
-        context += "\n\n"
+        if memory["similarity_score"] > SIMILARITY_THRESHOLD:
+
+            filtered_memories.append(memory)
+
+    context = ""
+
+    for memory in filtered_memories:
+
+        context += f"""
+Meeting Memory:
+{memory["document"]}
+
+Source:
+{memory["metadata"]["meeting_id"]}
+
+"""
+
+    conversation_context = ""
+
+    for user_msg, assistant_msg in chat_history:
+
+        conversation_context += f"""
+User: {user_msg}
+Assistant: {assistant_msg}
+"""
 
     prompt = f"""
 You are an AI organizational memory assistant.
 
-Use the retrieved meeting memories below
-to answer the user's question.
+You help teams:
+- track recurring blockers
+- understand decisions
+- identify discussed solutions
+- monitor unresolved issues
 
-Retrieved Memories:
+Use BOTH:
+1. retrieved organizational memories
+2. previous conversation history
+
+If no relevant memory exists,
+say that clearly.
+
+Conversation History:
+{conversation_context}
+
+Retrieved Meeting Memories:
 {context}
 
-User Question:
+Current User Question:
 {query}
 
-Provide a concise organizational answer.
+Provide a grounded organizational answer.
 """
 
     response = query_llm(prompt)
